@@ -28,3 +28,6 @@ The app expects `adb.exe` and `scrcpy.exe` from the official scrcpy Windows rele
 This project uses scrcpy and Android Debug Bridge components. See the official scrcpy project for source, licensing, and releases:
 
 https://github.com/Genymobile/scrcpy
+## Credits
+
+Developed by Arabic_Developer with assistance from ChatGPT.
