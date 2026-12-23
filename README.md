@@ -11,6 +11,8 @@ Galaxy Link is a small Windows launcher for pairing and mirroring a Samsung Gala
 - First-time pairing with an IP address, pairing port, and pairing code.
 - One-click ADB connection and scrcpy launch.
 - Opens Android Developer options after a connection is available.
+- Audio routing choices: computer, computer and tablet, or muted.
+- Opens Windows sound settings to choose the computer output device.
 
 ## Use
 
