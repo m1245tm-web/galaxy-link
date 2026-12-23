@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Galaxy Link logo</title>
+  <desc id="desc">A tablet connected by a glowing link on a deep blue background.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071a3a"/><stop offset="1" stop-color="#123b70"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    <linearGradient id="link" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset="1" stop-color="#a7f3d0"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="404" cy="108" r="5" fill="#a7f3d0" opacity=".8"/><circle cx="95" cy="390" r="4" fill="#67e8f9" opacity=".7"/>
+  <path d="M70 360c44-122 104-184 186-184s142 62 186 184" fill="none" stroke="#1d5a9e" stroke-width="5" opacity=".5"/>
+  <g transform="rotate(-8 256 256)">
+    <rect x="132" y="84" width="248" height="328" rx="30" fill="#07111f" stroke="#dbeafe" stroke-width="8"/>
+    <rect x="151" y="105" width="210" height="278" rx="17" fill="url(#screen)"/>
+    <circle cx="256" cy="397" r="5" fill="#dbeafe"/>
+    <path d="M171 326c36-62 78-93 126-93 19 0 38 5 56 15" fill="none" stroke="#cffafe" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+    <path d="M178 152h100" stroke="#ecfeff" stroke-width="8" stroke-linecap="round" opacity=".75"/><path d="M178 178h65" stroke="#cffafe" stroke-width="6" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <g filter="url(#glow)" fill="none" stroke="url(#link)" stroke-width="24" stroke-linecap="round">
+    <path d="M190 274l-32 32a46 46 0 0 0 65 65l32-32"/><path d="M322 238l32-32a46 46 0 0 0-65-65l-32 32"/><path d="M205 307l102-102"/>
+  </g>
+  <circle cx="256" cy="256" r="9" fill="#ffffff"/>
+</svg>
