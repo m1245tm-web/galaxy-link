@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="x-ua-compatible" content="IE=11">
+<title>Galaxy Link</title>
+<HTA:APPLICATION ID="GalaxyLink" APPLICATIONNAME="Galaxy Link" BORDER="thin" CAPTION="yes" SHOWINTASKBAR="yes" SINGLEINSTANCE="yes" SYSMENU="yes" WINDOWSTATE="normal">
+<style>
+body{font-family:Tahoma,Arial,sans-serif;background:#07111f;color:#f4f9ff;margin:0;padding:24px}
+.card{max-width:620px;margin:auto;background:#0d1b2d;border:1px solid #1e4163;border-radius:20px;padding:24px;box-shadow:0 14px 40px #020812}
+h1{margin:0 0 8px;color:#38bdf8;letter-spacing:.4px}h2{font-size:17px;margin:24px 0 8px;color:#d9f3ff}
+p,.hint{color:#a9c0d2;line-height:1.7}.notice{background:#102b43;border:1px solid #1d78a8;border-radius:10px;padding:12px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:6px;margin-top:10px}.field label{font-size:13px;color:#c6cbd5}
+input{background:#07111f;border:1px solid #2b5373;color:#fff;border-radius:8px;padding:11px;direction:ltr}
+input:focus{border-color:#38bdf8;outline:none;box-shadow:0 0 0 2px #38bdf833}
+button{border:0;border-radius:9px;padding:11px 14px;margin-top:14px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer}
+button:hover{background:#38bdf8;color:#03111d}button.secondary{background:#1d3650}button.full{width:100%}.actions{display:flex;gap:9px;flex-wrap:wrap}
+pre{white-space:pre-wrap;background:#06101c;border:1px solid #1e4163;border-radius:8px;padding:12px;min-height:70px;color:#bfe9ff;direction:ltr;text-align:left;font-family:Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Galaxy Link</h1>
+  <p>A simple control center for pairing and mirroring your Galaxy Tab A9 wirelessly.</p>
+  <div class="notice"><b>Before connecting:</b><br>On the tablet, open Developer options → Wireless debugging and keep it on the same Wi‑Fi network. Windows cannot enable Developer mode automatically.</div>
+
+  <h2>Connect and launch</h2>
+  <div class="grid">
+    <div class="field"><label>IP address</label><input id="ip" placeholder="Auto-detected or enter manually"></div>
+    <div class="field"><label>Connection port</label><input id="port" placeholder="Auto-detected"></div>
+  </div>
+  <div class="actions">
+    <button onclick="discover()">Discover device</button>
+    <button onclick="connectAndStart()">Connect and mirror</button>
+    <button class="secondary" onclick="openDeveloperSettings()">Open Developer options</button>
+  </div>
+
+  <h2>First-time pairing</h2>
+  <p class="hint">On the Wireless debugging page, choose “Pair device with pairing code” and enter the details here.</p>
+  <div class="grid">
+    <div class="field"><label>Pairing IP</label><input id="pairIp" placeholder="Tablet IP address"></div>
+    <div class="field"><label>Pairing port</label><input id="pairPort" placeholder="35463"></div>
+  </div>
+  <div class="field"><label>Pairing code</label><input id="pairCode" maxlength="6" placeholder="6-digit code"></div>
+  <button class="secondary full" onclick="pairDevice()">Pair tablet</button>
+
+  <h2>Log</h2>
+  <pre id="log">Ready.</pre>
+</div>
+<script language="javascript">
+var fso=new ActiveXObject('Scripting.FileSystemObject');
+var shell=new ActiveXObject('WScript.Shell');
+var filePath=decodeURIComponent(location.pathname.replace(/^\/+/,''));
+filePath=filePath.replace(/\//g,'\\');
+var base=fso.GetParentFolderName(filePath);
+var adb=base+'\\adb.exe';
+var scrcpy=base+'\\scrcpy.exe';
+
+function quote(s){return '"'+String(s).replace(/"/g,'""')+'"';}
+function writeLog(s){document.getElementById('log').innerText=String(s);}
+function readAll(command){
+  try{
+    var p=shell.Exec(command), out=p.StdOut.ReadAll(), err=p.StdErr.ReadAll();
+    return (out+'\n'+err).replace(/^\s+|\s+$/g,'');
+  }catch(e){return 'ERROR: '+e.message;}
+}
+function endpoint(){
+  var ip=document.getElementById('ip').value.replace(/^\s+|\s+$/g,'');
+  var port=document.getElementById('port').value.replace(/^\s+|\s+$/g,'');
+  return ip&&port?ip+':'+port:'';
+}
+function discover(){
+  var out=readAll(quote(adb)+' mdns services');
+  var m=out.match(/(\d+\.\d+\.\d+\.\d+):(\d+)/);
+  if(!m){writeLog('Tablet not found. Make sure Wireless debugging is enabled and both devices are on the same Wi‑Fi network.\n\n'+out);return;}
+  document.getElementById('ip').value=m[1];
+  document.getElementById('port').value=m[2];
+  writeLog('Tablet discovered: '+m[1]+':'+m[2]);
+}
+function pairDevice(){
+  var ip=document.getElementById('pairIp').value.trim();
+  var port=document.getElementById('pairPort').value.trim();
+  var code=document.getElementById('pairCode').value.trim();
+  if(!ip||!port||!code){writeLog('Enter the pairing IP, port, and code first.');return;}
+  try{
+    var p=shell.Exec(quote(adb)+' pair '+quote(ip+':'+port));
+    p.StdIn.WriteLine(code);p.StdIn.Close();
+    writeLog((p.StdOut.ReadAll()+'\n'+p.StdErr.ReadAll()).trim());
+  }catch(e){writeLog('Pairing failed: '+e.message);}
+}
+function connectAndStart(){
+  if(!endpoint()){discover();}
+  var ep=endpoint();
+  if(!ep){return;}
+  var out=readAll(quote(adb)+' connect '+quote(ep));
+  if(!/connected|already connected/i.test(out)){writeLog(out);return;}
+  writeLog(out+'\nLaunching scrcpy...');
+  shell.Run(quote(scrcpy)+' --serial '+quote(ep)+' --window-title "Galaxy Tab A9 - scrcpy" --stay-awake',1,false);
+}
+function openDeveloperSettings(){
+  var ep=endpoint();
+  if(!ep){writeLog('Discover the connection first, then press this button.');return;}
+  shell.Run(quote(adb)+' -s '+quote(ep)+' shell am start -a android.settings.APPLICATION_DEVELOPMENT_SETTINGS',1,false);
+}
+window.resizeTo(680,780);
+</script>
+</body>
+</html>
