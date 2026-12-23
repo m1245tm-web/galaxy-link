@@ -1,5 +1,7 @@
 # Galaxy Link
 
+![Galaxy Link logo](GalaxyLink-logo.svg)
+
 Galaxy Link is a small Windows launcher for pairing and mirroring a Samsung Galaxy Tab A9 with scrcpy over Android Wireless Debugging.
 
 ## Features
