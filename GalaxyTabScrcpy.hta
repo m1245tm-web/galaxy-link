@@ -13,7 +13,6 @@ h1{margin:0 0 8px;color:#38bdf8;letter-spacing:.4px}h2{font-size:17px;margin:24p
 p,.hint{color:#a9c0d2;line-height:1.7}.notice{background:#102b43;border:1px solid #1d78a8;border-radius:10px;padding:12px;margin:16px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:6px;margin-top:10px}.field label{font-size:13px;color:#c6cbd5}
 input{background:#07111f;border:1px solid #2b5373;color:#fff;border-radius:8px;padding:11px;direction:ltr}
-select{background:#07111f;border:1px solid #2b5373;color:#fff;border-radius:8px;padding:11px;direction:ltr}
 input:focus{border-color:#38bdf8;outline:none;box-shadow:0 0 0 2px #38bdf833}
 button{border:0;border-radius:9px;padding:11px 14px;margin-top:14px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer}
 button:hover{background:#38bdf8;color:#03111d}button.secondary{background:#1d3650}button.full{width:100%}.actions{display:flex;gap:9px;flex-wrap:wrap}
@@ -36,17 +35,6 @@ pre{white-space:pre-wrap;background:#06101c;border:1px solid #1e4163;border-radi
     <button onclick="connectAndStart()">Connect and mirror</button>
     <button class="secondary" onclick="openDeveloperSettings()">Open Developer options</button>
   </div>
-
-  <h2>Audio</h2>
-  <div class="field"><label>Audio routing</label><select id="audioMode">
-    <option value="pc">Play tablet audio on the computer</option>
-    <option value="both">Play audio on the computer and tablet</option>
-    <option value="off">Mute tablet audio</option>
-  </select></div>
-  <div class="actions">
-    <button class="secondary" onclick="openSoundSettings()">Choose Windows sound device</button>
-  </div>
-  <p class="hint">The “computer and tablet” option requires Android 13 or newer.</p>
 
   <h2>First-time pairing</h2>
   <p class="hint">On the Wireless debugging page, choose “Pair device with pairing code” and enter the details here.</p>
@@ -105,15 +93,10 @@ function connectAndStart(){
   if(!endpoint()){discover();}
   var ep=endpoint();
   if(!ep){return;}
-  var audioMode=document.getElementById('audioMode').value;
-  var audioArgs=audioMode==='both'?' --audio-dup':(audioMode==='off'?' --no-audio':'');
   var out=readAll(quote(adb)+' connect '+quote(ep));
   if(!/connected|already connected/i.test(out)){writeLog(out);return;}
   writeLog(out+'\nLaunching scrcpy...');
-  shell.Run(quote(scrcpy)+' --serial '+quote(ep)+' --window-title "Galaxy Tab A9 - scrcpy" --stay-awake'+audioArgs,1,false);
-}
-function openSoundSettings(){
-  try{shell.Run('ms-settings:sound',1,false);}catch(e){writeLog('Open Windows Settings manually to choose the sound output device.');}
+  shell.Run(quote(scrcpy)+' --serial '+quote(ep)+' --window-title "Galaxy Tab A9 - scrcpy" --stay-awake',1,false);
 }
 function openDeveloperSettings(){
   var ep=endpoint();
